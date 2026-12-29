@@ -2,6 +2,7 @@ import "dotenv/config";
 
 import { Worker } from "bullmq";
 import IORedis from "ioredis";
+import { ingestPullRequest } from "./github/pull-request-ingestion";
 
 const QUEUE_NAME = "pull-request-reviews";
 
@@ -20,18 +21,67 @@ const worker = new Worker(
         console.log("Processing Pull Request Review");
         console.log("--------------------------------");
 
-        console.log("Job ID:", job.id);
-        console.log("Repository:", job.data.repositoryFullName);
-        console.log("PR Number:", job.data.pullRequestNumber);
-        console.log("Head SHA:", job.data.headSha);
-        console.log("Installation:", job.data.installationId);
+        const data = job.data;
 
-        // Next milestone:
-        // Fetch PR diff and start AI review.
+        console.log("Repository:", data.repositoryFullName);
+        console.log("PR Number:", data.pullRequestNumber);
+        console.log("Head SHA:", data.headSha);
 
+        // Fetch PR metadata, diff and source context
+        const context = await ingestPullRequest({
+            installationId: data.installationId,
+
+            repositoryId: data.repositoryId,
+            owner: data.owner,
+            repositoryName: data.repositoryName,
+
+            pullRequestNumber: data.pullRequestNumber,
+            headSha: data.headSha,
+        })
+
+        // 2. Print ingestion summary.
+        // Never print complete source code or secrets.
+        console.log("\nINGESTION COMPLETED");
+
+        console.log({
+            repository: context.repository.fullName,
+            pullRequest: context.pullRequest.number,
+
+            title: context.pullRequest.title,
+
+            totalChangedFiles:
+                context.ingestion.totalChangedFiles,
+
+            fetchedFiles:
+                context.ingestion.fetchedFiles,
+
+            skippedFiles:
+                context.ingestion.skippedFiles,
+
+            truncated:
+                context.ingestion.truncated,
+        });
+
+        for (const file of context.files) {
+            console.log({
+                filename: file.filename,
+                status: file.status,
+                additions: file.additions,
+                deletions: file.deletions,
+                hasPatch: Boolean(file.patch),
+                hasContent: Boolean(file.content),
+            });
+        }
+
+        // Return metadata only.
+        // Do not store complete source code in Redis job results.
         return {
             success: true,
-            message: "Review job received successfully",
+            repository: context.repository.fullName,
+            pullRequest: context.pullRequest.number,
+            headSha: context.pullRequest.headSha,
+            totalFiles: context.ingestion.totalChangedFiles,
+            fetchedFiles: context.ingestion.fetchedFiles,
         };
     },
 
