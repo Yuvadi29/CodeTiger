@@ -9,8 +9,8 @@
     "dev": "concurrently \"bun --cwd apps/web dev\" \"bun --cwd apps/worker dev\"",
     "dev:web": "bun --cwd apps/web dev",
     "dev:worker": "bun --cwd apps/worker dev",
-    "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate",
+    "db:generate": "bun --cwd packages/database run db:generate",
+    "db:migrate": "bun --cwd packages/database run db:migrate",
     "typecheck": "bun run --filter '*' typecheck"
   },
   "devDependencies": {
