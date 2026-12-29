@@ -1,17 +1,12 @@
 {
-  "name": "worker",
-  "module": "index.ts",
-  "type": "module",
+  "name": "@codetiger/worker",
   "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --watch src/index.ts",
+    "typecheck": "tsc --noEmit"
+  },
   "devDependencies": {
     "@types/bun": "^1.5.0"
-  },
-  "peerDependencies": {
-    "typescript": "^7.1.2"
-  },
-  "dependencies": {
-    "bullmq": "^6.9.4",
-    "dotenv": "^18.0.10",
-    "ioredis": "^6.2.0"
   }
 }

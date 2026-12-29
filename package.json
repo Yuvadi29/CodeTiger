@@ -1,25 +1,21 @@
 {
   "name": "codetiger",
-  "module": "index.ts",
-  "type": "module",
   "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently \"bun --cwd apps/web dev\" \"bun --cwd apps/worker dev\"",
+    "dev:web": "bun --cwd apps/web dev",
+    "dev:worker": "bun --cwd apps/worker dev",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "typecheck": "bun run --filter '*' typecheck"
+  },
   "devDependencies": {
-    "@types/bun": "latest",
-    "drizzle-kit": "^0.31.11"
-  },
-  "peerDependencies": {
-    "typescript": "^7.1.2"
-  },
-  "dependencies": {
-    "@octokit/rest": "^22.0.1",
-    "@octokit/webhooks": "^14.4.0",
-    "bullmq": "^6.9.4",
-    "concurrently": "^10.1.0",
-    "dotenv": "^18.0.10",
-    "drizzle-orm": "^0.45.4",
-    "ioredis": "^6.2.0",
-    "openai": "^7.82.1",
-    "postgres": "^4.4.0",
-    "zod": "^4.6.7"
+    "concurrently": "^9.2.1",
+    "drizzle-kit": "^0.31.0",
+    "typescript": "^5.9.0"
   }
 }
