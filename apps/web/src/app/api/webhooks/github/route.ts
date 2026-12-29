@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyGitHubSignature } from "@/lib/github/verify-signature";
 import { reviewQueue } from "@/lib/queue/review-queue";
 
-export const runtime = "nodejs";
+// export const runtime = "nodejs";
 
 interface PullRequestPayload {
     action: string;
